@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & Project Inquiry — CraftGrid Web Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="site-header"></div>
+
+  <main>
+
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> / Contact</div>
+        <h1>Start Your Website Project</h1>
+        <p>Submit your inquiry below. It routes straight into our Admin Leads Inbox with strict validation and an instant reference ID.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container contact-grid">
+        <div>
+          <span class="eyebrow">Verified Studio Details</span>
+          <h2>CraftGrid Web Studio Pvt. Ltd.</h2>
+          <p class="muted">Reach out directly or register for immediate Client Portal access to submit a full project specification.</p>
+          <div class="contact-list">
+            <div class="contact-item">
+              <strong>Registered Office</strong>
+              <span>4th Floor, Cyber Towers Rd, HITEC City, Hyderabad, Telangana 500081</span>
+            </div>
+            <div class="contact-item">
+              <strong>Email &amp; Support</strong>
+              <span>hello@craftgrid.in · support@craftgrid.in</span>
+            </div>
+            <div class="contact-item">
+              <strong>Phone / WhatsApp</strong>
+              <span>+91 98480 12345 (Mon–Sat, 10:00 AM – 7:00 PM IST)</span>
+            </div>
+            <div class="contact-item">
+              <strong>Tax Registration</strong>
+              <span>GSTIN: 36AABCC1234D1Z5 · SAC: 998314 (Web Dev Services)</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="public-contact-form" class="card" novalidate>
+          <h3>Project Inquiry Form</h3>
+          <p class="muted small">Fields marked with * are validated for accuracy before submission.</p>
+
+          <div id="contact-success" class="alert-success hidden"></div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="lead-name">Full Name *</label>
+              <input type="text" id="lead-name" required placeholder="e.g., Rohan Sharma" />
+              <div class="field-error" id="err-lead-name"></div>
+            </div>
+            <div class="form-group">
+              <label for="lead-phone">Indian Mobile / WhatsApp *</label>
+              <input type="tel" id="lead-phone" required placeholder="+91 98765 43210" />
+              <div class="field-error" id="err-lead-phone"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="lead-email">Work Email *</label>
+              <input type="email" id="lead-email" required placeholder="rohan@company.in" />
+              <div class="field-error" id="err-lead-email"></div>
+            </div>
+            <div class="form-group">
+              <label for="lead-package">Interested Package</label>
+              <select id="lead-package">
+                <option value="Starter Website (₹25,000 + GST)">Starter Website (₹25,000 + GST)</option>
+                <option value="Business Growth (₹65,000 + GST)" selected>Business Growth (₹65,000 + GST)</option>
+                <option value="Enterprise Custom (₹1,50,000 + GST)">Enterprise Custom (₹1,50,000 + GST)</option>
+                <option value="Custom Requirement">Custom Requirement</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="lead-message">Project Requirements Brief *</label>
+            <textarea id="lead-message" rows="4" required placeholder="Describe your business, key pages/features needed, integrations (UPI, CRM, WhatsApp), and expected launch date..."></textarea>
+            <div class="field-error" id="err-lead-message"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary full-width btn-lg">Submit Validated Inquiry</button>
+          <p class="muted small" style="text-align:center; margin-top:12px; margin-bottom:0;">
+            Want to track projects right away? <a href="register.html">Register a Client Account</a> or <a href="login.html">Sign In</a>.
+          </p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script src="public.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () { CraftAuth.renderPublicShell("contact"); });</script>
+</body>
+</html>

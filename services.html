@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Services & SLA — CraftGrid Web Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="site-header"></div>
+
+  <main>
+
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> / Services</div>
+        <h1>Full-Stack Web Development Services</h1>
+        <p>Every engagement follows a 5-stage engineering workflow with version-controlled code, automated backups, and milestone-linked billing.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cards-grid-3">
+          <article class="service-card">
+            <div class="icon-box indigo"><strong>01</strong></div>
+            <h3>Custom Business Websites</h3>
+            <p>Fast, responsive websites crafted for local enterprises, clinics, real estate developers, and B2B brands.</p>
+            <ul class="service-specs">
+              <li>Core Web Vitals 90+ target score</li>
+              <li>Technical SEO, schema &amp; Google Business sync</li>
+              <li>WhatsApp &amp; CRM lead routing</li>
+            </ul>
+          </article>
+          <article class="service-card">
+            <div class="icon-box emerald"><strong>02</strong></div>
+            <h3>E-Commerce &amp; UPI Storefronts</h3>
+            <p>Conversion-focused online stores engineered for Indian checkout flows and logistics.</p>
+            <ul class="service-specs">
+              <li>Razorpay / Cashfree UPI, Cards &amp; NetBanking</li>
+              <li>Automated GST invoices &amp; HSN/SAC mapping</li>
+              <li>Shiprocket / Delhivery pincode &amp; AWB sync</li>
+            </ul>
+          </article>
+          <article class="service-card">
+            <div class="icon-box amber"><strong>03</strong></div>
+            <h3>Custom SaaS &amp; Client Portals</h3>
+            <p>Role-based web applications with secure authentication, analytics dashboards, and PDF workflows.</p>
+            <ul class="service-specs">
+              <li>Client, Staff &amp; Admin role guards</li>
+              <li>Audit logs &amp; exportable CSV/PDF reports</li>
+              <li>REST / GraphQL API integrations</li>
+            </ul>
+          </article>
+          <article class="service-card">
+            <div class="icon-box sky"><strong>04</strong></div>
+            <h3>UI/UX Systems &amp; Prototyping</h3>
+            <p>Interactive wireframes and reusable component libraries approved before development begins.</p>
+            <ul class="service-specs">
+              <li>Mobile-first responsive breakpoints</li>
+              <li>WCAG AA contrast &amp; accessibility checks</li>
+              <li>Brand typography &amp; color tokens</li>
+            </ul>
+          </article>
+          <article class="service-card">
+            <div class="icon-box rose"><strong>05</strong></div>
+            <h3>Cloud DevOps &amp; Security</h3>
+            <p>Production deployment with SSL certificates, CDN caching, and daily off-site backups.</p>
+            <ul class="service-specs">
+              <li>99.9% uptime SLA monitoring</li>
+              <li>OWASP input sanitization &amp; rate limiting</li>
+              <li>Zero-downtime CI/CD pipelines</li>
+            </ul>
+          </article>
+          <article class="service-card">
+            <div class="icon-box violet"><strong>06</strong></div>
+            <h3>Maintenance &amp; Growth Retainers</h3>
+            <p>Ongoing feature iterations, security patching, and conversion rate optimization.</p>
+            <ul class="service-specs">
+              <li>4-business-hour priority response SLA</li>
+              <li>Monthly speed &amp; analytics reporting</li>
+              <li>Dedicated engineering hours</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Delivery Standards</span>
+          <h2>5-Stage Engineering &amp; SLA Matrix</h2>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>Progress Band</th>
+                  <th>Key Deliverables</th>
+                  <th>Client Sign-Off Gate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1. Discovery &amp; Scope</strong></td><td>0% – 20%</td><td>Sitemap, feature specification, GST contract &amp; timeline</td><td>Scope Approval</td></tr>
+                <tr><td><strong>2. UI/UX Design</strong></td><td>21% – 40%</td><td>Desktop &amp; mobile layouts, brand palette, component kit</td><td>Design Sign-Off</td></tr>
+                <tr><td><strong>3. Development</strong></td><td>41% – 75%</td><td>Frontend, backend APIs, authentication, UPI/GST modules</td><td>Staging Demo</td></tr>
+                <tr><td><strong>4. QA &amp; Testing</strong></td><td>76% – 95%</td><td>Cross-browser QA, security checks, Lighthouse audit</td><td>UAT Approval</td></tr>
+                <tr><td><strong>5. Launch &amp; Handover</strong></td><td>96% – 100%</td><td>DNS/SSL cutover, source repository &amp; admin training</td><td>Final Handover</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:20px; text-align:center;">
+            <a href="pricing.html" class="btn btn-primary">Compare Pricing Packages</a>
+            <a href="register.html" class="btn btn-outline">Register to Start a Project</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  
+  <script>document.addEventListener("DOMContentLoaded", function () { CraftAuth.renderPublicShell("services"); });</script>
+</body>
+</html>

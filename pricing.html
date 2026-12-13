@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing & GST Calculator — CraftGrid Web Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="site-header"></div>
+
+  <main>
+
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> / Pricing &amp; GST</div>
+        <h1>Transparent Pricing in ₹ INR (18% GST Compliant)</h1>
+        <p>No hidden charges. Every package includes full Client Portal access, 5-stage tracking, and SAC 998314 tax invoices.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div class="plan-name">Starter Website</div>
+            <div class="plan-price">₹25,000 <span>+ 18% GST</span></div>
+            <div class="gst-subnote">Total Incl. GST: ₹29,500 (CGST ₹2,250 + SGST ₹2,250)</div>
+            <p class="plan-desc">Ideal for local businesses, consultants, and clinics launching online.</p>
+            <ul class="plan-features">
+              <li>Up to 5 custom responsive pages</li>
+              <li>On-page SEO &amp; Google Business integration</li>
+              <li>Validated contact form &amp; WhatsApp chat</li>
+              <li>Client Portal with 5-stage milestone tracker</li>
+              <li>15 business days delivery</li>
+            </ul>
+            <a href="contact.html?plan=Starter%20Website%20(%E2%82%B925%2C000%20%2B%20GST)" class="btn btn-outline full-width">Choose Starter</a>
+          </div>
+
+          <div class="pricing-card featured">
+            <div class="popular-badge">Most Popular</div>
+            <div class="plan-name">Business Growth</div>
+            <div class="plan-price">₹65,000 <span>+ 18% GST</span></div>
+            <div class="gst-subnote">Total Incl. GST: ₹76,700 (CGST ₹5,850 + SGST ₹5,850)</div>
+            <p class="plan-desc">Built for growing brands needing e-commerce, authentication, or custom workflows.</p>
+            <ul class="plan-features">
+              <li>Up to 15 pages or full E-Commerce storefront</li>
+              <li>Razorpay UPI, Card &amp; NetBanking checkout</li>
+              <li>Client &amp; Admin portals with role guards</li>
+              <li>90+ Core Web Vitals optimization</li>
+              <li>30 days priority post-launch support</li>
+            </ul>
+            <a href="contact.html?plan=Business%20Growth%20(%E2%82%B965%2C000%20%2B%20GST)" class="btn btn-primary full-width">Choose Business Growth</a>
+          </div>
+
+          <div class="pricing-card">
+            <div class="plan-name">Enterprise Custom</div>
+            <div class="plan-price">₹1,50,000 <span>+ 18% GST</span></div>
+            <div class="gst-subnote">Total Incl. GST: ₹1,77,000 (CGST ₹13,500 + SGST ₹13,500)</div>
+            <p class="plan-desc">Tailored SaaS products, multi-role portals, and ERP/CRM integrations.</p>
+            <ul class="plan-features">
+              <li>Custom scalable database &amp; API architecture</li>
+              <li>Multi-role authentication &amp; audit trails</li>
+              <li>GST PDF invoicing &amp; WhatsApp API sync</li>
+              <li>Dedicated project lead &amp; weekly sprints</li>
+              <li>90 days SLA maintenance &amp; DevOps setup</li>
+            </ul>
+            <a href="contact.html?plan=Enterprise%20Custom%20(%E2%82%B91%2C50%2C000%20%2B%20GST)" class="btn btn-outline full-width">Request Enterprise</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Exact Cost Estimator</span>
+          <h2>Interactive Project &amp; 18% GST Quote Calculator</h2>
+          <p>Select your base package and optional modules to calculate exact CGST, SGST, Grand Total, and 50% kickoff payment.</p>
+        </div>
+
+        <div class="calc-grid">
+          <div class="card">
+            <div class="form-group">
+              <label for="calc-package">1. Select Base Package</label>
+              <select id="calc-package">
+                <option value="25000" data-name="Starter Website">Starter Website — ₹25,000</option>
+                <option value="65000" data-name="Business Growth" selected>Business Growth — ₹65,000</option>
+                <option value="150000" data-name="Enterprise Custom">Enterprise Custom — ₹1,50,000</option>
+              </select>
+            </div>
+
+            <label style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:8px; color:#334155;">2. Optional Modules (Base Prices)</label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="calc-addon" value="8000" data-label="WhatsApp Business API" />
+              <span>WhatsApp Business API Notifications (+₹8,000)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="calc-addon" value="12000" data-label="Custom GST PDF Invoicing" />
+              <span>Automated GST PDF Invoice &amp; Receipt Engine (+₹12,000)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="calc-addon" value="10000" data-label="Advanced Technical SEO Pack" />
+              <span>Advanced Technical SEO &amp; Schema Pack (+₹10,000)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="calc-addon" value="15000" data-label="Annual Cloud Hosting & SSL" />
+              <span>1-Year Managed Cloud Hosting, SSL &amp; Daily Backups (+₹15,000)</span>
+            </label>
+          </div>
+
+          <div class="quote-summary-box">
+            <h3 style="color:#fff; margin-bottom:14px;">Instant Tax Estimate (SAC 998314)</h3>
+            <div class="quote-row"><span>Base Package</span><strong id="q-pkg">₹65,000</strong></div>
+            <div class="quote-row"><span>Selected Add-ons</span><strong id="q-addons">₹0</strong></div>
+            <div class="quote-row"><span>Taxable Subtotal</span><strong id="q-subtotal">₹65,000</strong></div>
+            <div class="quote-row"><span>CGST @ 9%</span><span id="q-cgst">₹5,850</span></div>
+            <div class="quote-row"><span>SGST @ 9%</span><span id="q-sgst">₹5,850</span></div>
+            <div class="quote-row total"><span>Grand Total (Incl. GST)</span><span id="q-total">₹76,700</span></div>
+            <p class="small" style="color:#94a3b8; margin:8px 0 14px;" id="q-words"></p>
+            <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:10px 12px; margin-bottom:16px; font-size:0.86rem;">
+              50% Kickoff Milestone (Incl. GST): <strong id="q-kickoff" style="color:#a5b4fc;">₹38,350</strong>
+            </div>
+            <a id="q-contact-link" href="contact.html" class="btn btn-primary full-width">Lock This Estimate &amp; Inquire</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script src="public.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () { CraftAuth.renderPublicShell("pricing"); });</script>
+</body>
+</html>

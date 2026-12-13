@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console — CraftGrid Web Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar sidebar-admin">
+      <div class="sidebar-brand"><span class="brand-text">CraftGrid <span>Admin</span></span></div>
+      <div class="user-badge-box" id="admin-sidebar-user"></div>
+      <nav class="sidebar-nav">
+        <button type="button" class="side-link active" data-admin-tab="overview" onclick="AdminApp.switchTab('overview')">
+          <span>Overview &amp; Reports</span>
+        </button>
+        <button type="button" class="side-link" data-admin-tab="work" onclick="AdminApp.switchTab('work')">
+          <span>Projects &amp; Tasks</span>
+          <span class="badge-count" id="nav-count-projects">0</span>
+        </button>
+        <button type="button" class="side-link" data-admin-tab="billing" onclick="AdminApp.switchTab('billing')">
+          <span>GST Billing &amp; Payments</span>
+          <span class="badge-count" id="nav-count-unpaid">0</span>
+        </button>
+        <button type="button" class="side-link" data-admin-tab="clients" onclick="AdminApp.switchTab('clients')">
+          <span>Clients CRM</span>
+          <span class="badge-count" id="nav-count-clients">0</span>
+        </button>
+        <button type="button" class="side-link" data-admin-tab="leads" onclick="AdminApp.switchTab('leads')">
+          <span>Public Leads Inbox</span>
+          <span class="badge-count" id="nav-count-leads">0</span>
+        </button>
+        <button type="button" class="side-link" data-admin-tab="settings" onclick="AdminApp.switchTab('settings')">
+          <span>Team &amp; Agency Settings</span>
+        </button>
+        <button type="button" class="side-link" data-admin-tab="audit" onclick="AdminApp.switchTab('audit')">
+          <span>Security Audit Log</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-primary full-width" onclick="AdminApp.openCreateProjectModal()">+ New Project</button>
+        <button type="button" class="btn btn-success full-width" onclick="AdminApp.openCreateInvoiceModal()">+ Raise GST Invoice</button>
+        <a href="index.html" class="btn btn-ghost-light full-width">Public Website</a>
+        <button type="button" class="btn btn-danger-soft full-width" onclick="CraftAuth.logout()">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <header class="dash-topbar">
+        <div>
+          <h1 id="admin-page-title">Agency Overview &amp; Reports</h1>
+          <p class="muted" id="admin-page-subtitle">Real-time financials, overdue alerts, project pipeline, and one-click CSV exports.</p>
+        </div>
+        <div class="dash-top-actions">
+          <button type="button" class="btn btn-outline" onclick="AdminApp.openAddClientModal()">+ Add Client</button>
+          <button type="button" class="btn btn-primary" onclick="AdminApp.openCreateProjectModal()">+ New Project</button>
+          <button type="button" class="btn btn-success" onclick="AdminApp.openCreateInvoiceModal()">+ Raise Invoice</button>
+          <button type="button" class="btn btn-outline" onclick="CraftAuth.logout()">Logout</button>
+        </div>
+      </header>
+
+      <!-- Executive KPI Strip -->
+      <section class="kpi-grid" id="admin-kpis"></section>
+
+      <!-- TAB 1: OVERVIEW & REPORTS -->
+      <section id="admin-tab-overview">
+        <div class="analytics-grid">
+          <div class="card">
+            <h3>Project Delivery Pipeline (5 Stages)</h3>
+            <p class="muted small">Live distribution of active projects across engineering milestones.</p>
+            <div id="analytics-stage-bars" class="bar-list"></div>
+          </div>
+          <div class="card">
+            <h3>Billing &amp; GST Collection Breakdown</h3>
+            <p class="muted small">Collected vs pending &amp; overdue receivables (including 18% GST).</p>
+            <div id="analytics-revenue-bars" class="bar-list"></div>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h3>Action Required — Overdue Invoices &amp; Deadlines</h3>
+                <p class="muted small">Unpaid bills past due date and projects launching within 14 days.</p>
+              </div>
+            </div>
+            <div id="overview-alerts" class="alert-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Export Reports &amp; Accounting Registers</h3>
+            <p class="muted small">Download clean UTF-8 CSV registers for GST filing, Tally/Excel, or client reporting.</p>
+            <div class="export-grid" style="margin-top:14px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.exportInvoicesCSV()">Export GST Invoice Register (CSV)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.exportProjectsCSV()">Export Projects Report (CSV)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.exportClientsCSV()">Export Clients CRM (CSV)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.exportAuditCSV()">Export Audit Log (CSV)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.downloadBackupJSON()">Download Full JSON Backup</button>
+            </div>
+            <div style="margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
+              <h4 style="font-size:0.9rem; margin-bottom:8px;">Recent Agency Activity</h4>
+              <div id="overview-recent-audit"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROJECTS & TASKS MANAGER -->
+      <section id="admin-tab-work" class="hidden">
+        <div class="toolbar-row">
+          <input type="text" id="admin-project-search" class="search-grow" placeholder="Search project ID, title, client, or developer..." oninput="AdminApp.renderWorkManager()" />
+          <select id="admin-project-stage-filter" onchange="AdminApp.renderWorkManager()">
+            <option value="all">All Stages</option>
+            <option value="1">Stage 1: Discovery</option>
+            <option value="2">Stage 2: UI/UX</option>
+            <option value="3">Stage 3: Development</option>
+            <option value="4">Stage 4: QA</option>
+            <option value="5">Stage 5: Launch</option>
+          </select>
+          <select id="admin-project-priority-filter" onchange="AdminApp.renderWorkManager()">
+            <option value="all">All Priorities</option>
+            <option value="Urgent">Urgent</option>
+            <option value="High">High</option>
+            <option value="Normal">Normal</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.openCreateProjectModal()">+ Create Project for Client</button>
+        </div>
+
+        <div class="admin-work-layout">
+          <div class="card">
+            <div class="card-header-row"><h3>Client Projects</h3></div>
+            <div id="admin-projects-sidebar" class="admin-project-items"></div>
+          </div>
+          <div class="card" id="admin-project-editor"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GST BILLING & PAYMENTS -->
+      <section id="admin-tab-billing" class="hidden">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3>GST Invoices &amp; Receivables Register</h3>
+              <p class="muted small">SAC 998314 · Record payments with UTR/Ref, send WhatsApp payment reminders, or export GST CSV.</p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.exportInvoicesCSV()">Export GST CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.openCreateInvoiceModal()">+ Raise GST Invoice</button>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <input type="text" id="billing-search" class="search-grow" placeholder="Search invoice #, client, company, or project..." oninput="AdminApp.renderBilling()" />
+            <select id="billing-status-filter" onchange="AdminApp.renderBilling()">
+              <option value="all">All Statuses</option>
+              <option value="Pending">Pending Only</option>
+              <option value="Overdue">Overdue Only</option>
+              <option value="Paid">Paid Only</option>
+            </select>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Client</th>
+                  <th>Project &amp; Milestone</th>
+                  <th>Base</th>
+                  <th>GST (18%)</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-invoices-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CLIENTS CRM -->
+      <section id="admin-tab-clients" class="hidden">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3>Clients CRM &amp; Account Controls</h3>
+              <p class="muted small">Onboard clients directly, edit GSTIN/contact info, reset passwords, or suspend/reactivate accounts.</p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.exportClientsCSV()">Export Clients CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="AdminApp.openAddClientModal()">+ Add New Client</button>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <input type="text" id="clients-search" class="search-grow" placeholder="Search client name, company, email, phone, or GSTIN..." oninput="AdminApp.renderClients()" />
+            <select id="clients-status-filter" onchange="AdminApp.renderClients()">
+              <option value="all">All Accounts</option>
+              <option value="Active">Active Only</option>
+              <option value="Suspended">Suspended Only</option>
+            </select>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Client &amp; Status</th>
+                  <th>Company &amp; GSTIN</th>
+                  <th>Contact</th>
+                  <th>Projects</th>
+                  <th>Paid / Due</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-clients-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PUBLIC LEADS INBOX -->
+      <section id="admin-tab-leads" class="hidden">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3>Public Website Leads &amp; One-Click Conversion</h3>
+              <p class="muted small">Convert qualified inquiries directly into a registered Client account + active Project + 50% kickoff GST invoice.</p>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <input type="text" id="leads-search" class="search-grow" placeholder="Search lead name, email, phone, or brief..." oninput="AdminApp.renderLeads()" />
+            <select id="leads-status-filter" onchange="AdminApp.renderLeads()">
+              <option value="all">All Leads</option>
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Converted">Converted</option>
+            </select>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Lead Details</th>
+                  <th>Package &amp; Brief</th>
+                  <th>Follow-Up Note</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-leads-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: TEAM & AGENCY SETTINGS -->
+      <section id="admin-tab-settings" class="hidden">
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header-row">
+            <div>
+              <h3>Engineering &amp; Design Team</h3>
+              <p class="muted small">Assign team members to projects inside the Work Manager.</p>
+            </div>
+          </div>
+          <form id="add-team-form" class="toolbar-row" style="margin-bottom:8px;">
+            <input type="text" id="tm-name" required placeholder="Member Name (e.g., Sneha Iyer)" />
+            <input type="text" id="tm-role" required placeholder="Role (e.g., Frontend Engineer)" />
+            <input type="email" id="tm-email" required placeholder="sneha@craftgrid.in" />
+            <select id="tm-status">
+              <option value="Available">Available</option>
+              <option value="Busy">Busy</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">+ Add Member</button>
+          </form>
+          <div id="admin-team-grid" class="team-grid"></div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="card">
+            <h3>Agency Profile &amp; GST Settings</h3>
+            <p class="muted small">Updates your public footer, GST tax invoices, and Admin Registration invite code.</p>
+            <form id="agency-settings-form">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-legal">Company Legal Name *</label>
+                  <input type="text" id="set-legal" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-gstin">Seller GSTIN *</label>
+                  <input type="text" id="set-gstin" maxlength="15" required style="text-transform:uppercase;" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="set-address">Registered Office Address *</label>
+                <input type="text" id="set-address" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-email">Contact Email *</label>
+                  <input type="email" id="set-email" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-phone">Phone / WhatsApp *</label>
+                  <input type="tel" id="set-phone" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-sac">SAC Code *</label>
+                  <input type="text" id="set-sac" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-invite">Admin Registration Invite Code *</label>
+                  <input type="text" id="set-invite" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Agency Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Database Backup, Restore &amp; Reset</h3>
+            <p class="muted small">Export all clients, projects, invoices, leads, and settings as a portable JSON file, or restore a previous backup.</p>
+            <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px;">
+              <button type="button" class="btn btn-primary full-width" onclick="AdminApp.downloadBackupJSON()">Download Full JSON Backup</button>
+              <div style="border:1px dashed #cbd5e1; border-radius:10px; padding:14px;">
+                <label for="restore-json-input" style="display:block; font-weight:600; font-size:0.85rem; margin-bottom:8px;">Restore From JSON Backup File</label>
+                <input type="file" id="restore-json-input" accept=".json" onchange="AdminApp.restoreBackupJSON(event)" />
+              </div>
+              <button type="button" class="btn btn-danger-outline full-width" onclick="AdminApp.resetDemoData()">Factory Reset All Demo Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: SECURITY AUDIT LOG -->
+      <section id="admin-tab-audit" class="hidden">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3>Security &amp; Activity Audit Log</h3>
+              <p class="muted small">Chronological IST trail of logins, registrations, project updates, invoice settlements, and settings changes.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.exportAuditCSV()">Export Audit CSV</button>
+          </div>
+          <div class="toolbar-row">
+            <input type="text" id="audit-search" class="search-grow" placeholder="Filter by actor or action..." oninput="AdminApp.renderAuditLog()" />
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp (IST)</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       ADMIN MODALS
+       ========================================================= -->
+
+  <!-- Modal 1: Create Project for Client -->
+  <div id="modal-create-project" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create Project for Client</h3>
+        <button type="button" class="icon-close" onclick="AdminApp.closeModal('modal-create-project')">&times;</button>
+      </div>
+      <form id="admin-create-project-form">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="acp-client">Select Client *</label>
+            <select id="acp-client" required></select>
+          </div>
+          <div class="form-group">
+            <label for="acp-developer">Assign Developer / Lead</label>
+            <select id="acp-developer"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="acp-title">Project Title *</label>
+          <input type="text" id="acp-title" required placeholder="e.g., Corporate Website & Booking Portal" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="acp-package">Package &amp; Base Budget *</label>
+            <select id="acp-package" onchange="AdminApp.syncProjectBudgetFromPkg()">
+              <option value="Starter Website|25000">Starter Website (₹25,000 + GST)</option>
+              <option value="Business Growth|65000" selected>Business Growth (₹65,000 + GST)</option>
+              <option value="Enterprise Custom|150000">Enterprise Custom (₹1,50,000 + GST)</option>
+              <option value="Custom Scope|50000">Custom Scope (Editable Base)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="acp-base">Taxable Base Budget (₹ INR) *</label>
+            <input type="number" id="acp-base" required min="1000" step="500" value="65000" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="acp-priority">Priority</label>
+            <select id="acp-priority">
+              <option value="Normal" selected>Normal</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="acp-deadline">Target Launch Date *</label>
+            <input type="date" id="acp-deadline" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="acp-brief">Project Requirements Brief *</label>
+          <textarea id="acp-brief" rows="3" required placeholder="Deliverables, pages, integrations, and key goals..."></textarea>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="acp-auto-invoice" checked />
+          <span>Automatically raise a 50% Kickoff GST Invoice for this project</span>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="AdminApp.closeModal('modal-create-project')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Raise GST Invoice -->
+  <div id="modal-create-invoice" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Raise New GST Invoice (SAC 998314)</h3>
+        <button type="button" class="icon-close" onclick="AdminApp.closeModal('modal-create-invoice')">&times;</button>
+      </div>
+      <form id="create-invoice-form">
+        <div class="form-group">
+          <label for="ci-project">Select Project *</label>
+          <select id="ci-project" required onchange="AdminApp.onInvoiceProjectChange()"></select>
+        </div>
+        <div class="form-group">
+          <label for="ci-desc">Milestone / Description *</label>
+          <input type="text" id="ci-desc" required placeholder="e.g., Milestone 2 — QA Sign-Off & Deployment" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="ci-amount">Taxable Base Amount (₹ INR) *</label>
+            <input type="number" id="ci-amount" required min="500" step="500" value="25000" />
+          </div>
+          <div class="form-group">
+            <label for="ci-due">Due Date *</label>
+            <input type="date" id="ci-due" required />
+          </div>
+        </div>
+        <div class="alert-info" id="ci-gst-preview"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="AdminApp.closeModal('modal-create-invoice')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Generate GST Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Record Payment (Custom Method + UTR/Txn Ref) -->
+  <div id="modal-record-payment" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Record Offline / Online Payment</h3>
+        <button type="button" class="icon-close" onclick="AdminApp.closeModal('modal-record-payment')">&times;</button>
+      </div>
+      <div id="rp-summary" class="payment-summary-box"></div>
+      <form id="record-payment-form">
+        <input type="hidden" id="rp-invoice-id" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="rp-method">Payment Method *</label>
+            <select id="rp-method">
+              <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+              <option value="NEFT / IMPS">Bank Transfer (NEFT / IMPS / RTGS)</option>
+              <option value="Card">Credit / Debit Card</option>
+              <option value="Cheque">Cheque / Demand Draft</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rp-date">Payment Date *</label>
+            <input type="date" id="rp-date" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rp-ref">UTR / Transaction Reference *</label>
+          <input type="text" id="rp-ref" required placeholder="e.g., UTR434512980012" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="AdminApp.closeModal('modal-record-payment')">Cancel</button>
+          <button type="submit" class="btn btn-success">Mark Invoice Paid</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add / Edit Client -->
+  <div id="modal-client-form" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="cf-modal-title">Add New Client Account</h3>
+        <button type="button" class="icon-close" onclick="AdminApp.closeModal('modal-client-form')">&times;</button>
+      </div>
+      <form id="admin-client-form">
+        <input type="hidden" id="cf-id" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cf-name">Full Name *</label>
+            <input type="text" id="cf-name" required placeholder="e.g., Karan Malhotra" />
+          </div>
+          <div class="form-group">
+            <label for="cf-company">Company / Brand *</label>
+            <input type="text" id="cf-company" required placeholder="e.g., Malhotra Exports" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cf-email">Email Address *</label>
+            <input type="email" id="cf-email" required placeholder="karan@malhotra.in" />
+          </div>
+          <div class="form-group">
+            <label for="cf-phone">Indian Mobile / WhatsApp *</label>
+            <input type="tel" id="cf-phone" required placeholder="+91 98765 43210" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cf-gstin">GSTIN (Optional — 15 chars)</label>
+            <input type="text" id="cf-gstin" maxlength="15" placeholder="36AABCM1234D1Z5" style="text-transform:uppercase;" />
+          </div>
+          <div class="form-group" id="cf-password-wrap">
+            <label for="cf-password">Initial / New Password</label>
+            <input type="text" id="cf-password" placeholder="e.g., Client@123" />
+            <div class="field-hint" id="cf-pw-hint">Required for new client (min. 8 chars, Aa1). Leave blank when editing to keep current password.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="AdminApp.closeModal('modal-client-form')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="cf-submit-btn">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Convert Lead to Client + Project -->
+  <div id="modal-convert-lead" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Convert Lead → Client &amp; Active Project</h3>
+        <button type="button" class="icon-close" onclick="AdminApp.closeModal('modal-convert-lead')">&times;</button>
+      </div>
+      <form id="convert-lead-form">
+        <input type="hidden" id="cl-lead-id" />
+        <div class="alert-info" id="cl-lead-banner"></div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cl-company">Client Company / Brand *</label>
+            <input type="text" id="cl-company" required placeholder="e.g., Kulkarni Builders" />
+          </div>
+          <div class="form-group">
+            <label for="cl-temp-pw">Client Portal Temp Password *</label>
+            <input type="text" id="cl-temp-pw" required value="Client@123" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cl-title">Project Title *</label>
+          <input type="text" id="cl-title" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cl-base">Base Budget (₹ INR) *</label>
+            <input type="number" id="cl-base" required min="1000" step="500" value="65000" />
+          </div>
+          <div class="form-group">
+            <label for="cl-deadline">Target Launch Date *</label>
+            <input type="date" id="cl-deadline" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="AdminApp.closeModal('modal-convert-lead')">Cancel</button>
+          <button type="submit" class="btn btn-success">Convert &amp; Generate 50% Kickoff Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Printable GST Receipt -->
+  <div id="modal-receipt" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>GST Tax Invoice &amp; Payment Receipt</h3>
+        <button type="button" class="icon-close" onclick="AdminApp.closeModal('modal-receipt')">&times;</button>
+      </div>
+      <div id="receipt-content" class="receipt-box"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="AdminApp.closeModal('modal-receipt')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

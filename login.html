@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — CraftGrid Web Studio Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-page-body">
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-side">
+        <a href="index.html" class="btn btn-ghost-light btn-sm" style="align-self:flex-start;">← Back to Home</a>
+        <div class="auth-brand">
+          <h2>CraftGrid <span>Studio</span></h2>
+          <p>Role-Guarded Client &amp; Admin Authentication</p>
+        </div>
+        <ul class="auth-highlights">
+          <li>Salted SHA-256 password verification</li>
+          <li>Role-based page protection for Client &amp; Admin dashboards</li>
+          <li>Session expiry (24h default / 7d Remember Me) &amp; lockout protection</li>
+          <li>Full activity audit trail recorded in Admin Console</li>
+        </ul>
+        <div class="demo-box">
+          <div class="demo-box-title">One-Click Demo Access</div>
+          <div class="demo-btns">
+            <button type="button" class="btn btn-primary btn-sm" onclick="CraftAuth.demoLogin('client')">Demo Client</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="CraftAuth.demoLogin('admin')">Demo Admin</button>
+          </div>
+          <small>
+            <strong>Client:</strong> arjun@vermatech.in / Client@123<br/>
+            <strong>Admin:</strong> admin@craftgrid.in / Admin@123
+          </small>
+        </div>
+      </div>
+
+      <div class="auth-main">
+        <div class="auth-nav-pills">
+          <a href="login.html" class="active">Sign In</a>
+          <a href="register.html">Register Account</a>
+        </div>
+
+        <div id="already-signed-in" class="alert-info hidden"></div>
+        <div id="login-notice" class="alert-info hidden"></div>
+        <div id="login-error" class="alert-error hidden"></div>
+
+        <form id="login-form" novalidate>
+          <h3>Sign In to Your Portal</h3>
+          <p class="muted small">You will be routed automatically to your Client Dashboard or Admin Console.</p>
+
+          <div class="form-group">
+            <label for="login-email">Registered Email Address *</label>
+            <input type="email" id="login-email" required placeholder="arjun@vermatech.in or admin@craftgrid.in" autocomplete="email" />
+            <div class="field-error" id="err-login-email"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" />
+              <button type="button" class="pw-toggle" onclick="CraftAuth.togglePassword('login-password', this)">Show</button>
+            </div>
+            <div class="field-error" id="err-login-password"></div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="login-remember" checked />
+            <span>Keep me signed in for 7 days on this device</span>
+          </label>
+
+          <button type="submit" class="btn btn-primary full-width btn-lg">Sign In</button>
+
+          <p class="muted small" style="text-align:center; margin-top:16px; margin-bottom:0;">
+            New to CraftGrid Studio? <a href="register.html">Create a verified account</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const S = CraftStore;
+      const A = CraftAuth;
+      const params = new URLSearchParams(window.location.search);
+      const reason = params.get("reason");
+      const nextUrl = params.get("next");
+
+      const activeUser = A.getCurrentUser();
+      if (activeUser) {
+        const box = document.getElementById("already-signed-in");
+        box.innerHTML = `You are currently signed in as <strong>${S.escapeHTML(activeUser.name)}</strong> (${activeUser.role}). <a href="${A.getDashboardUrl(activeUser.role)}">Go to Dashboard →</a> or <a href="#" onclick="event.preventDefault(); CraftAuth.logout()">Logout</a>.`;
+        box.classList.remove("hidden");
+      }
+
+      const notice = document.getElementById("login-notice");
+      if (reason === "auth_required") {
+        notice.textContent = "Please sign in to access that protected dashboard page.";
+        notice.classList.remove("hidden");
+      } else if (reason === "logged_out") {
+        notice.textContent = "You have been securely logged out.";
+        notice.classList.remove("hidden");
+      }
+
+      document.getElementById("login-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const errBanner = document.getElementById("login-error");
+        errBanner.classList.add("hidden");
+        document.getElementById("err-login-email").textContent = "";
+        document.getElementById("err-login-password").textContent = "";
+
+        const email = document.getElementById("login-email").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value;
+        const remember = document.getElementById("login-remember").checked;
+
+        let ok = true;
+        if (!S.validateEmail(email)) {
+          document.getElementById("err-login-email").textContent = "Please enter a valid email address.";
+          ok = false;
+        }
+        if (!password) {
+          document.getElementById("err-login-password").textContent = "Please enter your password.";
+          ok = false;
+        }
+        if (!ok) return;
+
+        const res = A.login(email, password, remember);
+        if (!res.ok) {
+          errBanner.textContent = res.error;
+          errBanner.classList.remove("hidden");
+          S.showToast(res.error, "error");
+          return;
+        }
+
+        S.showToast(`Welcome back, ${res.user.name}!`);
+        const allowedNext =
+          (nextUrl === "client-dashboard.html" && res.user.role === "client") ||
+          (nextUrl === "admin-dashboard.html" && res.user.role === "admin");
+        window.location.href = allowedNext ? nextUrl : A.getDashboardUrl(res.user.role);
+      });
+    });
+  </script>
+</body>
+</html>

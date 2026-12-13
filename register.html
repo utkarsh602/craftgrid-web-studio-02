@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — CraftGrid Web Studio Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-page-body">
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-side">
+        <a href="index.html" class="btn btn-ghost-light btn-sm" style="align-self:flex-start;">← Back to Home</a>
+        <div class="auth-brand">
+          <h2>CraftGrid <span>Studio</span></h2>
+          <p>Verified Account Registration</p>
+        </div>
+        <ul class="auth-highlights">
+          <li>Real-time validation for Email, 10-digit Indian Mobile &amp; optional 15-char GSTIN</li>
+          <li>Live password strength enforcement (8+ chars, upper, lower &amp; number)</li>
+          <li>Instant entry into your dedicated portal upon signup</li>
+          <li>Admin registration protected by Agency Invite Code</li>
+        </ul>
+        <div class="demo-box">
+          <div class="demo-box-title">Testing Admin Registration?</div>
+          <small>
+            Select <strong>Agency Admin</strong> under Account Type and enter invite code:<br/>
+            <strong style="color:#34d399;">CRAFTGRID-ADMIN-2026</strong>
+          </small>
+        </div>
+      </div>
+
+      <div class="auth-main">
+        <div class="auth-nav-pills">
+          <a href="login.html">Sign In</a>
+          <a href="register.html" class="active">Register Account</a>
+        </div>
+
+        <div id="register-error" class="alert-error hidden"></div>
+
+        <form id="register-form" novalidate>
+          <h3>Create Your Account</h3>
+          <p class="muted small">Accurate business &amp; GSTIN details are printed directly on your SAC 998314 tax invoices.</p>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-name">Full Name *</label>
+              <input type="text" id="reg-name" required placeholder="e.g., Priya Nair" />
+              <div class="field-error" id="err-reg-name"></div>
+            </div>
+            <div class="form-group">
+              <label for="reg-company">Company / Brand Name *</label>
+              <input type="text" id="reg-company" required placeholder="e.g., Nair Studio Pvt. Ltd." />
+              <div class="field-error" id="err-reg-company"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-email">Email Address *</label>
+              <input type="email" id="reg-email" required placeholder="priya@nairstudio.in" />
+              <div class="field-error" id="err-reg-email"></div>
+            </div>
+            <div class="form-group">
+              <label for="reg-phone">Indian Mobile / WhatsApp *</label>
+              <input type="tel" id="reg-phone" required placeholder="+91 98765 43210" />
+              <div class="field-error" id="err-reg-phone"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-role">Account Role *</label>
+              <select id="reg-role">
+                <option value="client" selected>Client Account</option>
+                <option value="admin">Agency Admin (Requires Invite Code)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reg-gstin">GSTIN (Optional — 15 chars)</label>
+              <input type="text" id="reg-gstin" maxlength="15" placeholder="36AABCN1234D1Z5" style="text-transform:uppercase;" />
+              <div class="field-error" id="err-reg-gstin"></div>
+            </div>
+          </div>
+
+          <div class="form-group hidden" id="invite-code-wrap">
+            <label for="reg-invite">Agency Admin Invite Code *</label>
+            <input type="text" id="reg-invite" placeholder="CRAFTGRID-ADMIN-2026" />
+            <div class="field-error" id="err-reg-invite"></div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="reg-password">Password * (8+ chars, Aa1)</label>
+              <div class="password-wrap">
+                <input type="password" id="reg-password" required placeholder="e.g., Priya@2026" />
+                <button type="button" class="pw-toggle" onclick="CraftAuth.togglePassword('reg-password', this)">Show</button>
+              </div>
+              <div class="strength-bar"><div class="strength-fill" id="pw-strength-fill"></div></div>
+              <div class="strength-text" id="pw-strength-text"></div>
+              <div class="field-error" id="err-reg-password"></div>
+            </div>
+            <div class="form-group">
+              <label for="reg-confirm">Confirm Password *</label>
+              <div class="password-wrap">
+                <input type="password" id="reg-confirm" required placeholder="Re-enter password" />
+                <button type="button" class="pw-toggle" onclick="CraftAuth.togglePassword('reg-confirm', this)">Show</button>
+              </div>
+              <div class="field-error" id="err-reg-confirm"></div>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="reg-terms" checked />
+            <span>I confirm my details are accurate and agree to CraftGrid Studio's 5-stage milestone &amp; 18% GST billing terms.</span>
+          </label>
+          <div class="field-error" id="err-reg-terms"></div>
+
+          <button type="submit" class="btn btn-primary full-width btn-lg">Create Verified Account</button>
+
+          <p class="muted small" style="text-align:center; margin-top:14px; margin-bottom:0;">
+            Already registered? <a href="login.html">Sign in here</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const S = CraftStore;
+      const A = CraftAuth;
+
+      const roleSelect = document.getElementById("reg-role");
+      const inviteWrap = document.getElementById("invite-code-wrap");
+      roleSelect.addEventListener("change", function () {
+        inviteWrap.classList.toggle("hidden", this.value !== "admin");
+      });
+
+      const pwInput = document.getElementById("reg-password");
+      pwInput.addEventListener("input", function () {
+        const res = S.checkPasswordStrength(this.value);
+        const fill = document.getElementById("pw-strength-fill");
+        const txt = document.getElementById("pw-strength-text");
+        fill.style.width = this.value ? (res.score * 25) + "%" : "0%";
+        fill.style.background = res.color;
+        txt.textContent = this.value ? res.label : "";
+        txt.style.color = res.color;
+      });
+
+      function setFieldErr(id, msg) {
+        const err = document.getElementById("err-" + id);
+        const input = document.getElementById(id);
+        if (err) err.textContent = msg || "";
+        if (input) input.classList.toggle("input-invalid", !!msg);
+      }
+
+      document.getElementById("register-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const banner = document.getElementById("register-error");
+        banner.classList.add("hidden");
+        ["reg-name", "reg-company", "reg-email", "reg-phone", "reg-gstin", "reg-invite", "reg-password", "reg-confirm", "reg-terms"].forEach(id => setFieldErr(id, ""));
+
+        const name = document.getElementById("reg-name").value.trim();
+        const company = document.getElementById("reg-company").value.trim();
+        const email = document.getElementById("reg-email").value.trim().toLowerCase();
+        const phoneRaw = document.getElementById("reg-phone").value.trim();
+        const role = roleSelect.value;
+        const gstin = document.getElementById("reg-gstin").value.trim().toUpperCase();
+        const inviteCode = document.getElementById("reg-invite").value.trim();
+        const password = pwInput.value;
+        const confirmPw = document.getElementById("reg-confirm").value;
+        const terms = document.getElementById("reg-terms").checked;
+
+        let valid = true;
+        if (!/^[A-Za-z][A-Za-z.\s]{1,60}$/.test(name)) {
+          setFieldErr("reg-name", "Enter a valid full name (letters & spaces, min. 2 chars).");
+          valid = false;
+        }
+        if (company.length < 2) {
+          setFieldErr("reg-company", "Enter your company or brand name (min. 2 chars).");
+          valid = false;
+        }
+        if (!S.validateEmail(email)) {
+          setFieldErr("reg-email", "Enter a valid email address (e.g., priya@domain.in).");
+          valid = false;
+        }
+        const phoneNorm = S.normalizeIndianPhone(phoneRaw);
+        if (!phoneNorm) {
+          setFieldErr("reg-phone", "Enter a valid 10-digit Indian mobile number (starts with 6–9).");
+          valid = false;
+        }
+        if (!S.validateGSTIN(gstin)) {
+          setFieldErr("reg-gstin", "Invalid 15-character GSTIN (e.g., 36AABCN1234D1Z5).");
+          valid = false;
+        }
+        const pwCheck = S.checkPasswordStrength(password);
+        if (!pwCheck.valid) {
+          setFieldErr("reg-password", "Password needs 8+ chars with uppercase, lowercase, and a number.");
+          valid = false;
+        }
+        if (password !== confirmPw) {
+          setFieldErr("reg-confirm", "Passwords do not match.");
+          valid = false;
+        }
+        if (!terms) {
+          setFieldErr("reg-terms", "Please accept the milestone & GST billing terms.");
+          valid = false;
+        }
+        if (!valid) {
+          S.showToast("Please fix the highlighted fields.", "error");
+          return;
+        }
+
+        const res = A.register({ name, company, email, phone: phoneNorm, role, gstin, inviteCode, password });
+        if (!res.ok) {
+          if (res.field === "email") setFieldErr("reg-email", res.error);
+          if (res.field === "inviteCode") setFieldErr("reg-invite", res.error);
+          banner.textContent = res.error;
+          banner.classList.remove("hidden");
+          S.showToast(res.error, "error");
+          return;
+        }
+
+        S.showToast(`Welcome to CraftGrid Studio, ${res.user.name}!`);
+        window.location.href = A.getDashboardUrl(res.user.role);
+      });
+    });
+  </script>
+</body>
+</html>

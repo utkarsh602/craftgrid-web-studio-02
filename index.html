@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraftGrid Web Studio — Website Development</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- Simple Hero -->
+    <section class="hero hero-simple">
+      <div class="container hero-simple-inner">
+        <div class="pill-badge">
+          <span class="dot"></span> Website Design &amp; Development Studio
+        </div>
+        <h1>Clean, Fast Websites Built for Your Business.</h1>
+        <p class="hero-sub">
+          We design and develop responsive business websites, online stores, and custom web applications—focused on speed, clarity, and mobile usability.
+        </p>
+        <div class="hero-cta hero-cta-center">
+          <a href="contact.html" class="btn btn-primary btn-lg">Start a Project</a>
+          <a href="portfolio.html" class="btn btn-outline-light btn-lg">View Our Work</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Website Development Services -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">What We Build</span>
+          <h2>Website Development Tailored to Your Goals</h2>
+          <p>Everything you need to launch a reliable, modern presence on the web.</p>
+        </div>
+
+        <div class="cards-grid-3">
+          <article class="service-card">
+            <div class="icon-box indigo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"></rect><line x1="8" y1="20" x2="16" y2="20"></line><line x1="12" y1="18" x2="12" y2="20"></line></svg>
+            </div>
+            <h3>Business Websites</h3>
+            <p>Modern company websites built to present your brand clearly, load fast, and turn visitors into inquiries.</p>
+          </article>
+
+          <article class="service-card">
+            <div class="icon-box emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            </div>
+            <h3>E-Commerce Stores</h3>
+            <p>User-friendly online shops with clean product pages, smooth cart flows, and mobile-first checkout.</p>
+          </article>
+
+          <article class="service-card">
+            <div class="icon-box sky">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </div>
+            <h3>Custom Web Applications</h3>
+            <p>Bespoke web portals, booking platforms, and dashboards engineered around your exact business workflow.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simple Process / Why Us -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">How We Work</span>
+          <h2>Simple Process, Dependable Delivery</h2>
+          <p>From initial idea to live launch, we keep website development straightforward and transparent.</p>
+        </div>
+
+        <div class="cards-grid-3">
+          <div class="card">
+            <div class="step-tag">01 · Plan &amp; Design</div>
+            <h3>Clear Structure &amp; UI</h3>
+            <p class="muted" style="margin-bottom:0;">We map out your pages and design clean layouts that look sharp on every screen size.</p>
+          </div>
+          <div class="card">
+            <div class="step-tag">02 · Develop &amp; Test</div>
+            <h3>Fast, Clean Code</h3>
+            <p class="muted" style="margin-bottom:0;">Built with modern web standards, SEO-friendly markup, and thorough cross-browser testing.</p>
+          </div>
+          <div class="card">
+            <div class="step-tag">03 · Launch &amp; Support</div>
+            <h3>Smooth Go-Live</h3>
+            <p class="muted" style="margin-bottom:0;">We handle deployment, SSL setup, and post-launch updates so your site stays fast and secure.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simple Bottom CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h2>Have a Website in Mind?</h2>
+            <p>Share your requirements or explore our website packages to get started.</p>
+          </div>
+          <div class="cta-banner-actions">
+            <a href="contact.html" class="btn btn-primary btn-lg">Get a Quote</a>
+            <a href="pricing.html" class="btn btn-outline-light btn-lg">View Pricing</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () { CraftAuth.renderPublicShell("home"); });</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio & Case Studies — CraftGrid Web Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="site-header"></div>
+
+  <main>
+
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> / Portfolio</div>
+        <h1>Selected Web Launches &amp; Case Studies</h1>
+        <p>Filter our recent deliveries across Web Apps, E-Commerce, and Corporate platforms.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar" id="portfolio-filters">
+          <button type="button" class="filter-btn active" data-filter="all">All Projects (6)</button>
+          <button type="button" class="filter-btn" data-filter="webapp">Web Apps (2)</button>
+          <button type="button" class="filter-btn" data-filter="ecommerce">E-Commerce (2)</button>
+          <button type="button" class="filter-btn" data-filter="corporate">Corporate (2)</button>
+        </div>
+
+        <div class="cards-grid-3" id="portfolio-grid">
+          <article class="portfolio-card" data-category="webapp">
+            <div class="portfolio-thumb grad-1"><span class="tag-light">Web App</span><h4>VermaTech B2B Hub</h4></div>
+            <div class="portfolio-body">
+              <h3>B2B Dealer &amp; GST Quotation Portal</h3>
+              <p>Dealer portal with automated HSN/SAC GST PDF quotations, role-based discounts, and live order tracking.</p>
+              <div class="portfolio-meta"><span>React · Node · PostgreSQL</span><strong>+42% B2B Orders</strong></div>
+            </div>
+          </article>
+
+          <article class="portfolio-card" data-category="ecommerce">
+            <div class="portfolio-thumb grad-2"><span class="tag-light">E-Commerce</span><h4>SpiceRoute Organics</h4></div>
+            <div class="portfolio-body">
+              <h3>D2C Gourmet Spice &amp; Tea Store</h3>
+              <p>Sub-second mobile storefront with one-tap Razorpay UPI checkout, subscription boxes, and Shiprocket sync.</p>
+              <div class="portfolio-meta"><span>Next.js · Razorpay UPI</span><strong>3.1x ROAS</strong></div>
+            </div>
+          </article>
+
+          <article class="portfolio-card" data-category="corporate">
+            <div class="portfolio-thumb grad-3"><span class="tag-light">Corporate</span><h4>Aura Interior Studio</h4></div>
+            <div class="portfolio-body">
+              <h3>Luxury Architecture Showcase</h3>
+              <p>Editorial portfolio with interactive sq.ft. interior budget estimator and site-visit booking.</p>
+              <div class="portfolio-meta"><span>HTML5 · CMS · SEO</span><strong>99 Lighthouse</strong></div>
+            </div>
+          </article>
+
+          <article class="portfolio-card" data-category="webapp">
+            <div class="portfolio-thumb grad-4"><span class="tag-light">Web App</span><h4>MediCare Clinic OS</h4></div>
+            <div class="portfolio-body">
+              <h3>Multi-Clinic Booking &amp; Billing</h3>
+              <p>Doctor schedule portal with digital prescriptions, WhatsApp reminders, and patient invoice history.</p>
+              <div class="portfolio-meta"><span>Vue · Express · Cloud</span><strong>12k+ Bookings</strong></div>
+            </div>
+          </article>
+
+          <article class="portfolio-card" data-category="ecommerce">
+            <div class="portfolio-thumb grad-5"><span class="tag-light">E-Commerce</span><h4>Deccan Looms</h4></div>
+            <div class="portfolio-body">
+              <h3>Handloom &amp; Ethnic Apparel Store</h3>
+              <p>Lookbook-driven storefront featuring COD verification, size guides, and automated returns workflow.</p>
+              <div class="portfolio-meta"><span>Shopify Plus · Custom UI</span><strong>-28% RTO Rate</strong></div>
+            </div>
+          </article>
+
+          <article class="portfolio-card" data-category="corporate">
+            <div class="portfolio-thumb grad-6"><span class="tag-light">Corporate</span><h4>FinEdge Advisory</h4></div>
+            <div class="portfolio-body">
+              <h3>Wealth &amp; Tax Advisory Platform</h3>
+              <p>Lead-generation corporate platform featuring interactive Indian tax regime &amp; SIP calculators.</p>
+              <div class="portfolio-meta"><span>TypeScript · Tailwind</span><strong>2.4x Qualified Leads</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <div style="text-align:center; margin-top:36px;">
+          <a href="contact.html" class="btn btn-primary btn-lg">Request a Similar Project</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script src="public.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () { CraftAuth.renderPublicShell("portfolio"); });</script>
+</body>
+</html>

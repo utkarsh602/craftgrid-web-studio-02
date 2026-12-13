@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Dashboard — CraftGrid Web Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><span class="brand-text">CraftGrid <span>Client</span></span></div>
+      <div class="user-badge-box" id="client-sidebar-user"></div>
+      <nav class="sidebar-nav">
+        <button type="button" class="side-link active" data-client-tab="projects" onclick="ClientApp.switchTab('projects')">Projects &amp; Live Status</button>
+        <button type="button" class="side-link" data-client-tab="payments" onclick="ClientApp.switchTab('payments')">GST Invoices &amp; Payments</button>
+        <button type="button" class="side-link" data-client-tab="profile" onclick="ClientApp.switchTab('profile')">Billing Profile</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-primary full-width" onclick="ClientApp.openNewProjectModal()">+ Submit New Project</button>
+        <a href="index.html" class="btn btn-ghost-light full-width">Public Website</a>
+        <button type="button" class="btn btn-danger-soft full-width" onclick="CraftAuth.logout()">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <header class="dash-topbar">
+        <div>
+          <h1 id="client-page-title">My Projects &amp; Live Status</h1>
+          <p class="muted" id="client-page-subtitle">Track 5-stage progress, financial reconciliation, and developer notes.</p>
+        </div>
+        <div class="dash-top-actions">
+          <button type="button" class="btn btn-primary" onclick="ClientApp.openNewProjectModal()">+ New Project / Input</button>
+          <button type="button" class="btn btn-outline" onclick="CraftAuth.logout()">Logout</button>
+        </div>
+      </header>
+
+      <section class="kpi-grid" id="client-kpis"></section>
+
+      <section id="client-tab-projects">
+        <div id="client-projects-list" class="projects-stack"></div>
+      </section>
+
+      <section id="client-tab-payments" class="hidden">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3>GST Invoices &amp; Payment History</h3>
+              <p class="muted small">SAC 998314 · Every invoice displays Taxable Base + 18% GST (CGST 9% + SGST 9%).</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>Project &amp; Milestone</th>
+                  <th>Base</th>
+                  <th>GST (18%)</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="client-invoices-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="client-tab-profile" class="hidden">
+        <div class="card" style="max-width:660px;">
+          <h3>Client &amp; GST Billing Profile</h3>
+          <p class="muted small">Changes reflect immediately on printable GST Tax Invoices.</p>
+          <form id="client-profile-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prof-name">Full Name *</label>
+                <input type="text" id="prof-name" required />
+              </div>
+              <div class="form-group">
+                <label for="prof-company">Company / Brand *</label>
+                <input type="text" id="prof-company" required />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prof-email">Email Address (Verified)</label>
+                <input type="email" id="prof-email" disabled />
+              </div>
+              <div class="form-group">
+                <label for="prof-phone">Indian Mobile / WhatsApp *</label>
+                <input type="tel" id="prof-phone" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="prof-gstin">Company GSTIN (Optional — 15 chars)</label>
+              <input type="text" id="prof-gstin" maxlength="15" placeholder="36AABCV8821M1Z2" style="text-transform:uppercase;" />
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: New Project -->
+  <div id="modal-new-project" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Submit New Project / Work Input</h3>
+        <button type="button" class="icon-close" onclick="ClientApp.closeModal('modal-new-project')">&times;</button>
+      </div>
+      <form id="new-project-form">
+        <div class="form-group">
+          <label for="np-title">Project Title *</label>
+          <input type="text" id="np-title" required placeholder="e.g., E-Commerce Portal for Chai Duniya" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="np-package">Package Tier *</label>
+            <select id="np-package">
+              <option value="Starter Website|25000">Starter Website (₹25,000 + GST)</option>
+              <option value="Business Growth|65000" selected>Business Growth (₹65,000 + GST)</option>
+              <option value="Enterprise Custom|150000">Enterprise Custom (₹1,50,000 + GST)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="np-deadline">Target Launch Date *</label>
+            <input type="date" id="np-deadline" required />
+          </div>
+        </div>
+        <div class="alert-info" id="np-price-preview"></div>
+        <div class="form-group">
+          <label for="np-refs">Reference Website / Brand Assets URL</label>
+          <input type="url" id="np-refs" placeholder="https://example.com" />
+        </div>
+        <div class="form-group">
+          <label for="np-brief">Detailed Requirements &amp; Inputs *</label>
+          <textarea id="np-brief" rows="4" required placeholder="Pages required, integrations (UPI, WhatsApp, CRM), target audience, and goals..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="ClientApp.closeModal('modal-new-project')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Project &amp; Generate Kickoff Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Demo UPI/Card Checkout -->
+  <div id="modal-payment" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Settle GST Invoice</h3>
+        <button type="button" class="icon-close" onclick="ClientApp.closeModal('modal-payment')">&times;</button>
+      </div>
+      <div id="payment-invoice-summary" class="payment-summary-box"></div>
+      <form id="payment-form">
+        <input type="hidden" id="pay-invoice-id" />
+        <div class="payment-method-tabs">
+          <label class="pay-method-option">
+            <input type="radio" name="payMethod" value="UPI" checked onchange="ClientApp.togglePayFields()" />
+            <span>UPI (GPay / PhonePe / Paytm)</span>
+          </label>
+          <label class="pay-method-option">
+            <input type="radio" name="payMethod" value="Card" onchange="ClientApp.togglePayFields()" />
+            <span>Credit / Debit Card</span>
+          </label>
+        </div>
+
+        <div id="pay-upi-fields">
+          <div class="form-group">
+            <label for="pay-upi-id">UPI ID *</label>
+            <input type="text" id="pay-upi-id" value="arjun@okicici" placeholder="yourname@okhdfcbank" />
+          </div>
+        </div>
+
+        <div id="pay-card-fields" class="hidden">
+          <div class="form-group">
+            <label for="pay-card-num">Card Number (Demo)</label>
+            <input type="text" id="pay-card-num" placeholder="4242 4242 4242 4242" maxlength="19" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label for="pay-card-exp">Expiry</label><input type="text" id="pay-card-exp" placeholder="08/29" maxlength="5" /></div>
+            <div class="form-group"><label for="pay-card-cvv">CVV</label><input type="password" id="pay-card-cvv" placeholder="123" maxlength="3" /></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="ClientApp.closeModal('modal-payment')">Cancel</button>
+          <button type="submit" class="btn btn-success">Confirm Payment (Demo)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Printable GST Tax Invoice / Receipt -->
+  <div id="modal-receipt" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>GST Tax Invoice &amp; Payment Receipt</h3>
+        <button type="button" class="icon-close" onclick="ClientApp.closeModal('modal-receipt')">&times;</button>
+      </div>
+      <div id="receipt-content" class="receipt-box"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="ClientApp.closeModal('modal-receipt')">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="auth.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
